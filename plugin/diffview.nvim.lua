@@ -1,6 +1,6 @@
 vim.pack.add({
   {
-    src = "https://github.com/sindrets/diffview.nvim",
+    src = "https://github.com/dlyongemallo/diffview-plus.nvim",
     version = "main",
   },
 })
