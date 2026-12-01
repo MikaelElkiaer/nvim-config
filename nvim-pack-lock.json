@@ -15,16 +15,6 @@
       "src": "https://github.com/stevearc/conform.nvim",
       "version": "'master'"
     },
-    "copilot-eldritch.nvim": {
-      "rev": "485db6767c18aa6071515f0cfdab019aa65b2db2",
-      "src": "https://github.com/samiulsami/copilot-eldritch.nvim",
-      "version": "'master'"
-    },
-    "copilot.lua": {
-      "rev": "59403aefb11f2522217ac3926c9f262a2cf789d8",
-      "src": "https://github.com/zbirenbaum/copilot.lua",
-      "version": "'v3.2.7'"
-    },
     "dashboard-nvim": {
       "rev": "f787e3462c2ee2b6117b17c1aa4ddf66cb6f57fe",
       "src": "https://github.com/nvimdev/dashboard-nvim",
