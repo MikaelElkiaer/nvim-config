@@ -56,3 +56,22 @@ miniclue.setup({
     delay = 300,
   },
 })
+
+-- Diffview buffers are unlisted and opened with BufWinEnter suppressed, so mini.clue skips them
+local group = vim.api.nvim_create_augroup("MiniClueDiffview", {})
+vim.api.nvim_create_autocmd("FileType", {
+  group = group,
+  pattern = { "DiffviewFiles", "DiffviewFileHistory" },
+  callback = function(ev)
+    vim.schedule(function()
+      miniclue.ensure_buf_triggers(ev.buf)
+    end)
+  end,
+})
+vim.api.nvim_create_autocmd("User", {
+  group = group,
+  pattern = "DiffviewDiffBufWinEnter",
+  callback = function(ev)
+    miniclue.ensure_buf_triggers(ev.data.bufnr)
+  end,
+})
