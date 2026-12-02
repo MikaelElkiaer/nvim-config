@@ -5,7 +5,13 @@ vim.pack.add({
   },
 })
 
-require("diffview").setup({})
+require("diffview").setup({
+  view = {
+    cycle_layouts = {
+      default = { "diff2_horizontal", "diff1_inline" },
+    },
+  },
+})
 
 vim.keymap.set("n", "<leader>gdd", ":DiffviewOpen ", { desc = "diffview cmdopen" })
 vim.keymap.set("n", "<leader>gdo", "<cmd>DiffviewOpen<cr>", { desc = "diffview open" })
