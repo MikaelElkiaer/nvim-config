@@ -13,6 +13,13 @@ require("diffview").setup({
   },
 })
 
+-- Inline layout strips DiffText's fg; link it so it matches diff2_horizontal
+local function link_inline_text()
+  vim.api.nvim_set_hl(0, "DiffviewDiffTextInline", { link = "DiffviewDiffText" })
+end
+link_inline_text()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = link_inline_text })
+
 vim.keymap.set("n", "<leader>gdd", ":DiffviewOpen ", { desc = "diffview cmdopen" })
 vim.keymap.set("n", "<leader>gdo", "<cmd>DiffviewOpen<cr>", { desc = "diffview open" })
 vim.keymap.set("n", "<leader>gdO", "<cmd>DiffviewOpen origin/HEAD..HEAD --imply-local<cr>", { desc = "diffview open local" })
