@@ -1,0 +1,2 @@
+# MD013 line-length: disabled for nvim
+MD013: false
