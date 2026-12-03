@@ -24,6 +24,9 @@ require("render-markdown").setup({
   yaml = { enabled = false },
   custom_handlers = { markdown = require("mermaid").handler },
   on = { render = require("mermaid").render, clear = require("mermaid").clear },
+  sign = {
+    enabled = false,
+  },
 })
 
 vim.keymap.set("n", "<leader>um", "<cmd>RenderMarkdown toggle<cr>", { desc = "Toggle Render Markdown" })
