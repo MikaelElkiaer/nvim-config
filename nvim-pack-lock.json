@@ -171,7 +171,7 @@
       "version": "'main'"
     },
     "quicker.nvim": {
-      "rev": "4a6883cb13fe097a20a046eb55f6dffd239276e3",
+      "rev": "1f2d24cba52d2cd6ab48a99a8a62df7e67a9cb69",
       "src": "https://github.com/stevearc/quicker.nvim",
       "version": "'master'"
     },
