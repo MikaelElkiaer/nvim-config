@@ -216,7 +216,7 @@
       "version": "'main'"
     },
     "yamlls-settings.nvim": {
-      "rev": "09445e74b014715c26092867871dc193688b7de0",
+      "rev": "b3bfb3bb460d02cd88d83cd83fea2d11bafd591d",
       "src": "https://github.com/MikaelElkiaer/yamlls-settings.nvim",
       "version": "'main'"
     }
