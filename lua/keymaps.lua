@@ -110,3 +110,18 @@ end, { expr = true, desc = "Conflict: Keep Ours (Repeatable)" })
 vim.keymap.set("n", "<leader>gct", function()
   return setup_repeatable_resolve("theirs")
 end, { expr = true, desc = "Conflict: Keep Theirs (Repeatable)" })
+
+-- Toggle booleans with <C-a>/<C-x>, otherwise use native increment (replaces dial.nvim)
+local function toggle_bool_or(key)
+  return function()
+    local col = vim.fn.col(".")
+    local on_word = vim.fn.getline("."):sub(col, col):match("[%w_]")
+    local toggled = ({ ["true"] = "false", ["false"] = "true" })[vim.fn.expand("<cword>")]
+    if on_word and toggled then
+      return "ciw" .. toggled .. "<esc>"
+    end
+    return key
+  end
+end
+vim.keymap.set("n", "<C-a>", toggle_bool_or("<C-a>"), { expr = true, desc = "Increment / toggle boolean" })
+vim.keymap.set("n", "<C-x>", toggle_bool_or("<C-x>"), { expr = true, desc = "Decrement / toggle boolean" })
