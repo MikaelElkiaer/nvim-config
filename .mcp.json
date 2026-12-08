@@ -6,7 +6,6 @@
         "code-review-graph",
         "serve"
       ],
-      "cwd": "/Users/mae/Repositories/GitHub/nvim-config",
       "type": "stdio"
     }
   }
