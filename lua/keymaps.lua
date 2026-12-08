@@ -78,7 +78,16 @@ local function run_resolution()
 
   -- Extract and replace lines atomically
   if side == "ours" then
-    local lines_to_keep = vim.api.nvim_buf_get_lines(bufnr, start_line, middle_line - 1, false)
+    -- diff3/zdiff3: "ours" ends at the `|||||||` base marker when present
+    local ours_end = middle_line
+    local block = vim.api.nvim_buf_get_lines(bufnr, start_line, middle_line - 1, false)
+    for i, line in ipairs(block) do
+      if line:match("^|||||||") then
+        ours_end = start_line + i
+        break
+      end
+    end
+    local lines_to_keep = vim.api.nvim_buf_get_lines(bufnr, start_line, ours_end - 1, false)
     vim.api.nvim_buf_set_lines(bufnr, start_line - 1, end_line, false, lines_to_keep)
     print("Resolved: Kept Ours")
   elseif side == "theirs" then
