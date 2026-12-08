@@ -1,4 +1,4 @@
-vim.keymap.set({ "i", "n" }, "<esc>", "<cmd>noh<cr><esc>", { desc = "Escape and Clear hlsearch" })
+vim.keymap.set("n", "<esc>", "<cmd>noh<cr><esc>", { desc = "Escape and Clear hlsearch" })
 
 -- better indenting
 vim.keymap.set("v", "<", "<gv", { desc = "Indent decrease" })
@@ -22,7 +22,7 @@ vim.keymap.set("i", "<C-k>", function()
 end, { desc = "previous completion", expr = true })
 vim.keymap.set("i", "<C-j>", function()
   return vim.fn.pumvisible() == 1 and "<C-n>" or "<C-j>"
-end, { desc = "previous completion", expr = true })
+end, { desc = "next completion", expr = true })
 
 vim.keymap.set({ "n", "x" }, "<leader>y", '"+y', { desc = "Yank - clipboard" })
 vim.keymap.set({ "n", "x" }, "<leader>Y", '"+Y', { desc = "Yank - clipboard" })
