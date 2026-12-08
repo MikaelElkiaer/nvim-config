@@ -1,11 +1,25 @@
-vim.pack.add({
-  {
-    src = "https://github.com/nvim-mini/mini.bufremove",
-    version = "main",
-  },
-})
-
-require("mini.bufremove").setup()
+-- Wipe out a buffer while keeping window layout (replaces mini.bufremove)
+local function wipeout(buf, force)
+  buf = (buf == nil or buf == 0) and vim.api.nvim_get_current_buf() or buf
+  if not force and vim.bo[buf].modified then
+    vim.notify("Buffer " .. buf .. " has unsaved changes", vim.log.levels.WARN)
+    return
+  end
+  for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+    vim.api.nvim_win_call(win, function()
+      local alt = vim.fn.bufnr("#")
+      if alt ~= buf and vim.fn.buflisted(alt) == 1 then
+        vim.api.nvim_win_set_buf(win, alt)
+      else
+        vim.cmd("silent! bprevious")
+      end
+      if vim.api.nvim_win_get_buf(win) == buf then
+        vim.api.nvim_win_set_buf(win, vim.api.nvim_create_buf(true, false))
+      end
+    end)
+  end
+  vim.cmd((force and "bwipeout! " or "bwipeout ") .. buf)
+end
 
 local on_buf_delete = function()
   local buf_id = vim.api.nvim_get_current_buf()
@@ -36,13 +50,13 @@ local on_buf_delete = function()
   vim.notify("No dashboard or oil found to open after deleting the last buffer.", vim.log.levels.WARN)
 end
 
-vim.keymap.set("n", "<leader>bd", function(...)
-  require("mini.bufremove").wipeout(...)
+vim.keymap.set("n", "<leader>bd", function()
+  wipeout()
   on_buf_delete()
 end, { desc = "Delete Buffer" })
 
-vim.keymap.set("n", "<leader>bD", function(...)
-  require("mini.bufremove").wipeout(..., true)
+vim.keymap.set("n", "<leader>bD", function()
+  wipeout(nil, true)
   on_buf_delete()
 end, { desc = "Delete Buffer (Force)" })
 
@@ -51,7 +65,7 @@ local delete_others = function(force)
   local bufs = vim.api.nvim_list_bufs()
   for _, buf in ipairs(bufs) do
     if buf ~= current_buf and vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
-      pcall(require("mini.bufremove").wipeout, buf, force)
+      pcall(wipeout, buf, force)
     end
   end
   on_buf_delete()
@@ -62,10 +76,10 @@ local delete_all = function(force)
   local bufs = vim.api.nvim_list_bufs()
   for _, buf in ipairs(bufs) do
     if buf ~= current_buf and vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
-      pcall(require("mini.bufremove").wipeout, buf, force)
+      pcall(wipeout, buf, force)
     end
   end
-  pcall(require("mini.bufremove").wipeout, current_buf, force)
+  pcall(wipeout, current_buf, force)
   on_buf_delete()
 end
 

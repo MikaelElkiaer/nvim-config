@@ -85,11 +85,6 @@
       "src": "https://github.com/nvim-mini/mini.ai",
       "version": "'main'"
     },
-    "mini.bufremove": {
-      "rev": "8e9a7b793646c3a4dd7a9b6f70d5195a98d6e8ef",
-      "src": "https://github.com/nvim-mini/mini.bufremove",
-      "version": "'main'"
-    },
     "mini.clue": {
       "rev": "7e27c1661b3d562e780ab06c996a3934034f5859",
       "src": "https://github.com/nvim-mini/mini.clue",
