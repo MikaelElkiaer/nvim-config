@@ -23,6 +23,11 @@ require("vim._core.ui2").enable({
 })
 
 vim.diagnostic.config({
+  jump = {
+    on_jump = function(_, bufnr)
+      vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+    end,
+  },
   float = {
     border = "rounded",
   },

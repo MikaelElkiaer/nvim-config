@@ -7,13 +7,6 @@ vim.keymap.set("v", ">", ">gv", { desc = "Indent increase" })
 vim.keymap.set("n", "<leader>M", ":Man ", { desc = "Open manpage" })
 
 vim.keymap.set("n", "<leader>D", "<cmd>lua vim.diagnostic.open_float()<cr>", { desc = "Show diagnostics" })
-vim.keymap.set("n", "[d", function()
-  vim.diagnostic.jump({ count = -1, float = true })
-end, { desc = "Go to previous diagnostic and display" })
-
-vim.keymap.set("n", "]d", function()
-  vim.diagnostic.jump({ count = 1, float = true })
-end, { desc = "Go to next diagnostic and display" })
 
 vim.keymap.set("i", "<C-e>", function()
   return vim.fn.pumvisible() == 1 and "<C-n>" or "<C-X><C-O>"
