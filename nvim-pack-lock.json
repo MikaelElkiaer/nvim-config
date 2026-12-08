@@ -105,11 +105,6 @@
       "src": "https://github.com/nvim-mini/mini.diff",
       "version": "'main'"
     },
-    "mini.misc": {
-      "rev": "f2690f2d2b0f3dceaa4ead03695bbb8d00306f2a",
-      "src": "https://github.com/nvim-mini/mini.misc",
-      "version": "'main'"
-    },
     "mini.surround": {
       "rev": "77f376bdebb3440ad13bc40b48062b29bccb7577",
       "src": "https://github.com/nvim-mini/mini.surround",
