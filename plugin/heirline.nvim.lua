@@ -310,6 +310,20 @@ local function get_opts()
     hl = { fg = "light" },
   }
 
+  local progress = {
+    provider = function()
+      return vim.ui.progress_status()
+    end,
+    hl = { fg = "gray" },
+    update = {
+      "LspProgress",
+      "Progress",
+      callback = vim.schedule_wrap(function()
+        vim.cmd("redrawstatus")
+      end),
+    },
+  }
+
   local mode = {
     init = function(self)
       self.mode = vim.fn.mode(1)
@@ -468,6 +482,8 @@ local function get_opts()
     diagnostics,
     fileEncoding,
     fileFormat,
+    space,
+    progress,
     space,
     lsp,
     space,
