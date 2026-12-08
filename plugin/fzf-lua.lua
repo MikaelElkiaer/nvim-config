@@ -30,9 +30,6 @@ require("fzf-lua").setup({
   winopts = {
     split = "belowright new",
   },
-  fzf_opts = {
-    ["--layout"] = "reverse",
-  },
   ui_select = {},
   defaults = {
     actions = {
