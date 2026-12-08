@@ -26,6 +26,9 @@ capabilities.textDocument.completion.completionItem.snippetSupport = false
 vim.lsp.config("*", { capabilities = capabilities })
 vim.lsp.enable(servers)
 
+-- Edit matching ranges together (e.g. HTML open/close tags)
+vim.lsp.linked_editing_range.enable(true)
+
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("lsp-attach", { clear = true }),
   callback = function(event)
