@@ -70,11 +70,6 @@
       "src": "https://github.com/folke/lazydev.nvim",
       "version": "'main'"
     },
-    "markdown-preview.nvim": {
-      "rev": "a923f5fc5ba36a3b17e289dc35dc17f66d0548ee",
-      "src": "https://github.com/iamcco/markdown-preview.nvim",
-      "version": "'master'"
-    },
     "mini.ai": {
       "rev": "813d10a43d5d4eda4816e6a27eb6bf6250f75ea8",
       "src": "https://github.com/nvim-mini/mini.ai",
