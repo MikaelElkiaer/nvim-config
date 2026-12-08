@@ -5,4 +5,9 @@ vim.pack.add({
   },
 })
 
-require("lazydev").setup()
+require("lazydev").setup({
+  library = {
+    -- lspconfig.settings.* types for after/lsp/*.lua
+    { path = "nvim-lspconfig", words = { "lspconfig" } },
+  },
+})
