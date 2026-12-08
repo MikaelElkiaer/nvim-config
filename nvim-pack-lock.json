@@ -145,11 +145,6 @@
       "src": "https://github.com/jbyuki/one-small-step-for-vimkind",
       "version": "'main'"
     },
-    "persistence.nvim": {
-      "rev": "b20b2a7887bd39c1a356980b45e03250f3dce49c",
-      "src": "https://github.com/folke/persistence.nvim",
-      "version": "'main'"
-    },
     "quicker.nvim": {
       "rev": "1f2d24cba52d2cd6ab48a99a8a62df7e67a9cb69",
       "src": "https://github.com/stevearc/quicker.nvim",

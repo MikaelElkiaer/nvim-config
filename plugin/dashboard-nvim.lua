@@ -41,7 +41,7 @@ require("dashboard").setup({
         key = "r",
       },
       {
-        action = 'lua require("persistence").load()',
+        action = 'lua require("session").load()',
         desc = " Session Restore",
         icon = " ",
         key = "s",
