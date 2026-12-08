@@ -493,7 +493,6 @@ local function get_opts()
     opts = {
       colors = colors,
     },
-    -- stylua: ignore
     statusline = statusline,
     tabline = tabline,
   }
