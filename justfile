@@ -12,7 +12,7 @@ delete:
 
 # Link to default nvim config location
 init:
-    ln -sfn $$PWD $$HOME/.config/nvim
+    ln -sfn "$PWD" "$HOME/.config/nvim"
 
 # List packages that have been updated but not yet applied
 list-outdated:
