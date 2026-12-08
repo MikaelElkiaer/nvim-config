@@ -86,3 +86,18 @@ vim.api.nvim_create_autocmd("BufReadPost", {
     end
   end,
 })
+
+-- Highlight the word under the cursor (replaces mini.cursorword)
+vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
+  group = vim.api.nvim_create_augroup("cursorword", { clear = true }),
+  callback = function()
+    if vim.w.cursorword_id then
+      pcall(vim.fn.matchdelete, vim.w.cursorword_id)
+      vim.w.cursorword_id = nil
+    end
+    local word = vim.fn.expand("<cword>")
+    if word:match("^[%w_]+$") then
+      vim.w.cursorword_id = vim.fn.matchadd("CurrentWord", [[\V\<]] .. word .. [[\>]], -1)
+    end
+  end,
+})

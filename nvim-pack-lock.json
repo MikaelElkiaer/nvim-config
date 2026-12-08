@@ -95,11 +95,6 @@
       "src": "https://github.com/nvim-mini/mini.clue",
       "version": "'main'"
     },
-    "mini.cursorword": {
-      "rev": "fee9913b2a3c236704e1b53b54b0392e5769f20c",
-      "src": "https://github.com/nvim-mini/mini.cursorword",
-      "version": "'main'"
-    },
     "mini.diff": {
       "rev": "92385df93f81a0934e50c03615865041bc074b28",
       "src": "https://github.com/nvim-mini/mini.diff",
