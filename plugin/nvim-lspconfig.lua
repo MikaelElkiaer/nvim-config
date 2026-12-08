@@ -5,26 +5,18 @@ vim.pack.add({
   },
 })
 
-local servers = {
-  "bashls",
-  "dockerls",
-  "gopls",
-  "helm_ls",
-  "jsonls",
-  "jsonnet_ls",
-  "lua_ls",
-  "marksman",
-  "nil_ls",
-  "pylsp",
-  "terraform_lsp",
-  "ts_ls",
-  "yamlls",
-}
-
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 capabilities.textDocument.completion.completionItem.snippetSupport = false
 vim.lsp.config("*", { capabilities = capabilities })
-vim.lsp.enable(servers)
+
+-- Enable every server that has a config in after/lsp/ (file name = server name)
+local lsp_dir = vim.fn.stdpath("config") .. "/after/lsp"
+vim.lsp.enable(vim
+  .iter(vim.fs.dir(lsp_dir))
+  :map(function(name)
+    return name:match("^(.+)%.lua$")
+  end)
+  :totable())
 
 -- Edit matching ranges together (e.g. HTML open/close tags)
 vim.lsp.linked_editing_range.enable(true)
