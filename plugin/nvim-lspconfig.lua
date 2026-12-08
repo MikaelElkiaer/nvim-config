@@ -21,16 +21,10 @@ local servers = {
   "yamlls",
 }
 
-for _, server in pairs(servers) do
-  local capabilities = vim.lsp.protocol.make_client_capabilities()
-  if capabilities.textDocument and capabilities.textDocument.completion then
-    capabilities.textDocument.completion.completionItem.snippetSupport = false
-  end
-  vim.lsp.config(server, {
-    capabilities = capabilities,
-  })
-  vim.lsp.enable(server)
-end
+local capabilities = vim.lsp.protocol.make_client_capabilities()
+capabilities.textDocument.completion.completionItem.snippetSupport = false
+vim.lsp.config("*", { capabilities = capabilities })
+vim.lsp.enable(servers)
 
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("lsp-attach", { clear = true }),
@@ -55,15 +49,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 -- TODO: Replace with core functionality
 -- - see https://github.com/neovim/neovim/issues/38248
--- Add a rounded border to all LSP floating windows (hover, signature help)
-local orig_open_floating_preview = vim.lsp.util.open_floating_preview
----@diagnostic disable-next-line: duplicate-set-field
-vim.lsp.util.open_floating_preview = function(contents, syntax, opts, ...)
-  opts = opts or {}
-  opts.border = opts.border or "rounded"
-  return orig_open_floating_preview(contents, syntax, opts, ...)
-end
-
+-- 'pumborder' does not cover the completion info popup, so add a border to it here
 local function set_popup_border(winid)
   if winid and winid >= 0 and vim.api.nvim_win_is_valid(winid) then
     pcall(vim.api.nvim_win_set_config, winid, { border = "rounded" })
@@ -93,5 +79,3 @@ if vim.api.nvim__complete_set then
     return windata
   end
 end
-
-
