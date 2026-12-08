@@ -36,10 +36,9 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Fix formatoptions
 -- needs to be done here as they are often overridden
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = "*",
   callback = function()
-    vim.opt.formatoptions:remove("r") -- Do not automatically insert comment leader on linebreak
-    vim.opt.formatoptions:remove("t") -- Do not automatically hardwrap based on textwidth (max_line_length)
+    vim.opt_local.formatoptions:remove("r") -- Do not automatically insert comment leader on linebreak
+    vim.opt_local.formatoptions:remove("t") -- Do not automatically hardwrap based on textwidth (max_line_length)
   end,
 })
 
