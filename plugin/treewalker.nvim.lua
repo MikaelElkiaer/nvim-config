@@ -5,52 +5,12 @@ vim.pack.add({
   },
 })
 
-require("treewalker").setup({
-  -- The defaults:
-  {
-    -- Whether to briefly highlight the node after jumping to it
-    highlight = true,
+vim.keymap.set("n", "<C-k>", "<cmd>Treewalker Up<cr>", { desc = "Treewalker Up" })
+vim.keymap.set("n", "<C-j>", "<cmd>Treewalker Down<cr>", { desc = "Treewalker Down" })
+vim.keymap.set("n", "<C-h>", "<cmd>Treewalker Left<cr>", { desc = "Treewalker Left" })
+vim.keymap.set("n", "<C-l>", "<cmd>Treewalker Right<cr>", { desc = "Treewalker Right" })
 
-    -- How long should above highlight last (in ms)
-    highlight_duration = 250,
-
-    -- The color of the above highlight. Must be a valid vim highlight group.
-    -- (see :h highlight-group for options)
-    highlight_group = "CursorLine",
-
-    -- Whether to create a visual selection after a movement to a node.
-    -- If true, highlight is disabled and a visual selection is made in
-    -- its place.
-    select = false,
-
-    -- Whether to use vim.notify to warn when there are missing parsers or incorrect options
-    notifications = true,
-
-    -- Whether the plugin adds movements to the jumplist -- true | false | 'left'
-    --  true: All movements more than 1 line are added to the jumplist. This is the default,
-    --        and is meant to cover most use cases. It's modeled on how { and } natively add
-    --        to the jumplist.
-    --  false: Treewalker does not add to the jumplist at all
-    --  "left": Treewalker only adds :Treewalker Left to the jumplist. This seems the most
-    --          likely jump to cause location confusion, so use this to minimize writes
-    --          to the jumplist, while maintaining some ability to go back.
-    jumplist = true,
-
-    -- Whether movement, when inside the scope of some node, should be confined to that scope.
-    -- When true, when moving through neighboring nodes inside some node, you won't be able to
-    -- move outside of that scope via :Treewalker Up/Down. When false, if on a node at the end
-    -- of a scope, movement will bring you to the next node of similar indentation/number of
-    -- ancestor nodes, even when it is outside of the scope you're currently in.
-    scope_confined = false,
-  },
-})
-
-vim.keymap.set("n", "<C-k>", "<cmd>Treewalker Up<cr>")
-vim.keymap.set("n", "<C-j>", "<cmd>Treewalker Down<cr>")
-vim.keymap.set("n", "<C-h>", "<cmd>Treewalker Left<cr>")
-vim.keymap.set("n", "<C-l>", "<cmd>Treewalker Right<cr>")
-
-vim.keymap.set("n", "<M-k>", "<cmd>Treewalker SwapUp<cr>")
-vim.keymap.set("n", "<M-j>", "<cmd>Treewalker SwapDown<cr>")
-vim.keymap.set("n", "<M-h>", "<cmd>Treewalker SwapLeft<cr>")
-vim.keymap.set("n", "<M-l>", "<cmd>Treewalker SwapRight<cr>")
+vim.keymap.set("n", "<M-k>", "<cmd>Treewalker SwapUp<cr>", { desc = "Treewalker SwapUp" })
+vim.keymap.set("n", "<M-j>", "<cmd>Treewalker SwapDown<cr>", { desc = "Treewalker SwapDown" })
+vim.keymap.set("n", "<M-h>", "<cmd>Treewalker SwapLeft<cr>", { desc = "Treewalker SwapLeft" })
+vim.keymap.set("n", "<M-l>", "<cmd>Treewalker SwapRight<cr>", { desc = "Treewalker SwapRight" })
