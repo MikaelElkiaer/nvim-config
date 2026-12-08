@@ -9,6 +9,7 @@ local function open_oil(items, _)
   local has_oil, oil = pcall(require, "oil")
   if not has_oil then
     vim.notify("No oil.nvim found, unable to open file explorer", vim.log.levels.WARN)
+    return
   end
 
   if #items > 1 then
