@@ -24,10 +24,11 @@ require("dap-view").setup({
     },
     default_section = "scopes",
   },
+  auto_toggle = true,
 })
 require("dap-go").setup({})
 
-local function init_dap(has_dapview)
+local function init_dap()
   vim.keymap.set("n", "<LocalLeader>b", ":lua require('dap').toggle_breakpoint()<CR>", { desc = "toggle breakpoint" })
   vim.keymap.set("n", "<LocalLeader>c", ":lua require('dap').continue()<CR>", { desc = "continue" })
   vim.keymap.set("n", "<LocalLeader>g", ":lua require('dap').goto_()<CR>", { desc = "go to" })
@@ -39,19 +40,17 @@ local function init_dap(has_dapview)
   vim.keymap.set("n", "<LocalLeader>s", ":lua require('dap').status()<CR>", { desc = "status" })
   vim.keymap.set("n", "<LocalLeader>t", ":lua require('dap').terminate()<CR>", { desc = "terminate" })
 
-  if has_dapview then
-    -- stylua: ignore start
-    vim.keymap.set("n", "<LocalLeader>B", ":lua require('dap-view').show_view('breakpoints')<CR>", { desc = "show breakpoints" })
-    vim.keymap.set("n", "<LocalLeader>E", ":lua require('dap-view').show_view('exceptions')<CR>", { desc = "show exceptions" })
-    vim.keymap.set("n", "<LocalLeader>R", ":lua require('dap-view').show_view('repl')<CR>", { desc = "show repl" })
-    vim.keymap.set("n", "<LocalLeader>S", ":lua require('dap-view').show_view('scopes')<CR>", { desc = "show scopes" })
-    vim.keymap.set("n", "<LocalLeader>T", ":lua require('dap-view').show_view('threads')<CR>", { desc = "show threads" })
-    vim.keymap.set("n", "<LocalLeader>W", ":lua require('dap-view').show_view('watches')<CR>", { desc = "show watches" })
-    -- stylua: ignore end
-  end
+  -- stylua: ignore start
+  vim.keymap.set("n", "<LocalLeader>B", ":lua require('dap-view').show_view('breakpoints')<CR>", { desc = "show breakpoints" })
+  vim.keymap.set("n", "<LocalLeader>E", ":lua require('dap-view').show_view('exceptions')<CR>", { desc = "show exceptions" })
+  vim.keymap.set("n", "<LocalLeader>R", ":lua require('dap-view').show_view('repl')<CR>", { desc = "show repl" })
+  vim.keymap.set("n", "<LocalLeader>S", ":lua require('dap-view').show_view('scopes')<CR>", { desc = "show scopes" })
+  vim.keymap.set("n", "<LocalLeader>T", ":lua require('dap-view').show_view('threads')<CR>", { desc = "show threads" })
+  vim.keymap.set("n", "<LocalLeader>W", ":lua require('dap-view').show_view('watches')<CR>", { desc = "show watches" })
+  -- stylua: ignore end
 end
 
-local function close_dap(has_dapview)
+local function close_dap()
   pcall(vim.keymap.del, "n", "<LocalLeader>b")
   pcall(vim.keymap.del, "n", "<LocalLeader>c")
   pcall(vim.keymap.del, "n", "<LocalLeader>g")
@@ -63,41 +62,32 @@ local function close_dap(has_dapview)
   pcall(vim.keymap.del, "n", "<LocalLeader>s")
   pcall(vim.keymap.del, "n", "<LocalLeader>t")
 
-  if has_dapview then
-    pcall(vim.keymap.del, "n", "<LocalLeader>B")
-    pcall(vim.keymap.del, "n", "<LocalLeader>E")
-    pcall(vim.keymap.del, "n", "<LocalLeader>R")
-    pcall(vim.keymap.del, "n", "<LocalLeader>S")
-    pcall(vim.keymap.del, "n", "<LocalLeader>T")
-    pcall(vim.keymap.del, "n", "<LocalLeader>W")
-  end
+  pcall(vim.keymap.del, "n", "<LocalLeader>B")
+  pcall(vim.keymap.del, "n", "<LocalLeader>E")
+  pcall(vim.keymap.del, "n", "<LocalLeader>R")
+  pcall(vim.keymap.del, "n", "<LocalLeader>S")
+  pcall(vim.keymap.del, "n", "<LocalLeader>T")
+  pcall(vim.keymap.del, "n", "<LocalLeader>W")
 end
 
 -- dap config
 local dap = require("dap")
-local has_dapview, dapview = pcall(require, "dap-view")
 
 vim.fn.sign_define("DapBreakpoint", { text = "", texthl = "DiagnosticSignError", linehl = "", numhl = "" })
 
 dap.listeners.after.event_initialized["config"] = function()
   vim.notify("Debugging started", vim.log.levels.INFO, { title = "nvim-dap" })
-  init_dap(has_dapview)
-  if has_dapview then
-    dapview.open()
-  end
+  init_dap()
 end
 
 dap.listeners.before.event_terminated["config"] = function()
   vim.notify("Debugging stopped", vim.log.levels.INFO, { title = "nvim-dap" })
-  if has_dapview then
-    dapview.close()
-  end
-  close_dap(has_dapview)
+  close_dap()
 end
 
 dap.listeners.before.event_exited["config"] = function()
   vim.notify("Debugging exited", vim.log.levels.WARN, { title = "nvim-dap" })
-  close_dap(has_dapview)
+  close_dap()
 end
 
 dap.configurations.lua = {
@@ -122,4 +112,4 @@ vim.keymap.set("n", "<leader>du", "<cmd>lua require'dap-view'.toggle()<cr>", { d
 
 vim.keymap.set("n", "<leader>dv", function()
   require("osv").launch({ port = 8086 })
-end, { desc = "vim", noremap = true })
+end, { desc = "vim" })
