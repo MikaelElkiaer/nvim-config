@@ -40,8 +40,6 @@ miniclue.setup({
     { mode = { "n", "x" }, keys = '"' },
     { mode = { "i", "c" }, keys = "<C-r>" },
 
-    { mode = { "n", "x" }, keys = "s" },
-
     -- Window commands
     { mode = "n", keys = "<C-w>" },
 
