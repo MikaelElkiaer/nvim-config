@@ -6,7 +6,6 @@ vim.pack.add({
 })
 
 vim.api.nvim_create_autocmd("ColorScheme", {
-  pattern = "*",
   desc = "Avoid overwritten by loading color schemes later",
   callback = function()
     -- Align with heirline.nvim and gitmux
@@ -26,25 +25,6 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     })
     vim.api.nvim_set_hl(0, "PmenuKind", {
       bg = "none",
-    })
-    -- Make selections visible
-    vim.api.nvim_set_hl(0, "WayfinderSelection", {
-      link = "TabLine",
-    })
-    vim.api.nvim_set_hl(0, "WayfinderSelectionLabel", {
-      link = "TabLine",
-    })
-    vim.api.nvim_set_hl(0, "WayfinderPreviewTarget", {
-      link = "TabLine",
-    })
-    vim.api.nvim_set_hl(0, "WayfinderSelectionMuted", {
-      link = "TabLine",
-    })
-    vim.api.nvim_set_hl(0, "WayfinderSelectionAccent", {
-      link = "TabLine",
-    })
-    vim.api.nvim_set_hl(0, "WayfinderSelectionPath", {
-      link = "TabLine",
     })
     vim.api.nvim_set_hl(0, "DashboardHeader", {
       link = "BlueSign",
