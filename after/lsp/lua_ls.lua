@@ -7,9 +7,6 @@ return {
         callSnippet = "Disable",
         keywordSnippet = "Disable",
       },
-      diagnostics = {
-        globals = { "vim" },
-      },
     },
   },
 }
