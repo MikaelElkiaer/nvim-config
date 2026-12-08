@@ -47,6 +47,9 @@ vim.filetype.add({
     keymap = "devicetree",
     overlay = "devicetree",
   },
+  pattern = {
+    [".*/%.kube/config.*"] = "yaml",
+  },
 })
 vim.g.autoformat = false
 vim.g.mapleader = " "

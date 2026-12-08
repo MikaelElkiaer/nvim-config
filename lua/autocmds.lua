@@ -6,14 +6,6 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   end,
 })
 
--- Treat kubeconfigs as yaml
-vim.api.nvim_create_autocmd({ "BufEnter" }, {
-  callback = function()
-    vim.bo.filetype = "yaml"
-  end,
-  pattern = vim.fn.expand("~") .. "/.kube/config*",
-})
-
 -- Check if we need to reload the file when it changed
 vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   group = vim.api.nvim_create_augroup("checktime", { clear = true }),
