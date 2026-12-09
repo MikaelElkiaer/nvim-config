@@ -10,6 +10,11 @@
       "src": "https://github.com/eandrju/cellular-automaton.nvim",
       "version": "'main'"
     },
+    "codecompanion.nvim": {
+      "rev": "73404a126d54ed337b2f78d4309a2103f9329d9c",
+      "src": "https://www.github.com/olimorris/codecompanion.nvim",
+      "version": "'v20.5.0'"
+    },
     "conform.nvim": {
       "rev": "a4938f667f36de219b97becb363c6d2296150ef2",
       "src": "https://github.com/stevearc/conform.nvim",
@@ -139,6 +144,11 @@
       "rev": "1af6ffb9b5229a856e8090fa2f690e0931a5aace",
       "src": "https://github.com/jbyuki/one-small-step-for-vimkind",
       "version": "'main'"
+    },
+    "plenary.nvim": {
+      "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
+      "src": "https://www.github.com/nvim-lua/plenary.nvim",
+      "version": "'master'"
     },
     "quicker.nvim": {
       "rev": "1f2d24cba52d2cd6ab48a99a8a62df7e67a9cb69",
