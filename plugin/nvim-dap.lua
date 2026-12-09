@@ -5,7 +5,7 @@ vim.pack.add({
   },
   {
     src = "https://github.com/igorlfs/nvim-dap-view",
-    version = "v1.3.0",
+    version = "v1.4.0",
   },
   {
     src = "https://github.com/leoluz/nvim-dap-go",
