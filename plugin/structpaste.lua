@@ -14,3 +14,9 @@ vim.api.nvim_create_autocmd("FileType", {
     map("<leader>P", "+", true)
   end,
 })
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = "structpaste",
+  callback = function()
+    require("structpaste").yanked()
+  end,
+})

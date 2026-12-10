@@ -1,7 +1,6 @@
--- Structure-aware paste for YAML/JSON: pick depth (child/sibling/ancestor) with a highlighted preview.
+-- Structure-aware paste for YAML/JSON: pastes as sibling of the item under the cursor (child into an
+-- empty container), converting JSON<->YAML when needed; falls back to plain p/P otherwise.
 local M = {}
-
-local ns = vim.api.nvim_create_namespace("structpaste")
 
 local specs = {
   yaml = {
@@ -62,15 +61,6 @@ local function first_row(buf, node)
 end
 
 -- Append a space chunk so the line reaches `width` display cells.
-local function pad(chunks, width, hl)
-  local used = 0
-  for _, ch in ipairs(chunks) do
-    used = used + vim.fn.strdisplaywidth(ch[1])
-  end
-  chunks[#chunks + 1] = { string.rep(" ", math.max(width - used, 0)), hl }
-  return chunks
-end
-
 -- Tree-sitter targets -----------------------------------------------------------
 -- A target inserts lines at `row` with `indent`; `kind` is what the container accepts.
 -- JSON: `comma_at` = {row, col} to append "," to the previous item, `trailing` = pasted text needs a ",".
@@ -81,14 +71,6 @@ local function is_item(spec, node)
   end
   local parent = node:parent()
   return spec.json and node:named() and node:type() ~= "comment" and parent ~= nil and parent:type() == "array"
-end
-
-local function key_text(buf, item)
-  local key = item:field("key")[1]
-  if key then
-    return (vim.treesitter.get_node_text(key, buf):gsub('^"(.*)"$', "%1"))
-  end
-  return vim.trim(vim.treesitter.get_node_text(item, buf):match("^[^\n]*")):sub(1, 20)
 end
 
 -- Container directly under an item (its value), or nil + whether the value is empty (`foo:`).
@@ -162,7 +144,11 @@ end
 local function before(spec, buf, item)
   local sr, sc = item:start()
   if getline(buf, sr):sub(1, sc):match("%S") then
-    return nil -- shortcut: item starts mid-line (e.g. first pair after `- `), can't insert above it
+    if spec.json then
+      return nil -- shortcut: JSON item sharing a line with its predecessor, can't insert above it
+    end
+    -- First pair after `- `: the paste takes over the `- ` and the pair moves to the next line.
+    return { row = sr, indent = indent_of(buf, sr, sc), kind = parent_kind(spec, item), split = sc }
   end
   return {
     row = first_row(buf, item),
@@ -190,27 +176,23 @@ function M.targets(buf, row, col, up)
   end
 
   local targets = {}
-  -- `owner` is the item the target is described by and anchored to.
-  local function add(t, pos, owner)
-    if t then
-      t.pos, t.name, t.anchor = pos, key_text(buf, owner), { first_row(buf, owner), last_row(buf, owner) }
-      targets[#targets + 1] = t
-    end
+  local function add(t)
+    targets[#targets + 1] = t
   end
 
   local c, empty = child_container(spec, node)
   if c then
     local first = up and named(c)[1]
-    add(first and before(spec, buf, first) or append_to(spec, buf, c), "child of", node)
+    add(first and before(spec, buf, first) or append_to(spec, buf, c))
   elseif empty then
     local sr, sc = node:start()
     local indent = indent_of(buf, sr, sc) .. string.rep(" ", vim.fn.shiftwidth())
-    add({ row = last_row(buf, node) + 1, indent = indent, kind = "any" }, "child of", node)
+    add({ row = last_row(buf, node) + 1, indent = indent, kind = "any" })
   end
   local default = empty and 1 or #targets + 1
   local item = node ---@type TSNode?
   while item do
-    add((up and before or after)(spec, buf, item), up and "before" or "after", item)
+    add((up and before or after)(spec, buf, item))
     repeat
       item = item:parent()
     until not item or is_item(spec, item)
@@ -386,302 +368,80 @@ local function render(body, t)
   return out
 end
 
--- Preview ---------------------------------------------------------------------
+-- Paste -----------------------------------------------------------------------
 
-local function setup_hl()
-  local function get(name)
-    return vim.api.nvim_get_hl(0, { name = name, link = false })
-  end
-  local dim, visual, tab = get("Comment").fg, get("Visual").bg, get("TabLine")
-  for name, val in pairs({
-    StructPasteAdd = { bg = get("DiffAdd").bg }, -- inserted lines
-    StructPasteAnchor = { bg = visual }, -- item the paste is relative to
-    StructPasteAnchorNote = { bg = visual, fg = dim, italic = true }, -- "← comma added"
-    -- Title bar recedes: subtle background, Comment colour; keys as keycaps, target name stands out.
-    StructPasteBar = { bg = get("CursorLine").bg or get("StatusLineNC").bg, fg = dim, italic = true },
-    StructPasteBarKey = { bg = visual, fg = dim },
-    StructPasteTargetTitle = { bg = tab.bg or get("StatusLine").bg, fg = tab.fg or dim },
-    StructPasteCursor = { blend = 100, nocombine = true }, -- TUI hides the cursor at blend=100
-  }) do
-    vim.api.nvim_set_hl(0, name, val)
+-- Last multi-line charwise yank and the indent its first line lost (text before the start, as
+-- whitespace), so `van`-style yanks dedent like whole lines. Set from TextYankPost (plugin/).
+local last_yank
+
+function M.yanked()
+  local e = vim.v.event
+  last_yank = nil
+  if e.regtype == "v" and #e.regcontents > 1 then
+    local start = vim.api.nvim_buf_get_mark(0, "[")
+    last_yank = { lines = e.regcontents, indent = indent_of(0, start[1] - 1, start[2]) }
   end
 end
-setup_hl()
-vim.api.nvim_create_autocmd(
-  "ColorScheme",
-  { group = vim.api.nvim_create_augroup("structpaste_hl", {}), callback = setup_hl }
-)
-
-local hl_skip = { spell = true, nospell = true, conceal = true }
-
--- Syntax-highlighted virt line chunks on the StructPasteAdd background.
--- JSON fragments are wrapped (`{` for pairs, `[` for items) so keys parse; rows shift by one.
-local function highlight(lines, lang, shape)
-  local wrap = lang == "json" and (shape == "pairs" and { "{", "}" } or { "[", "]" })
-  local src = wrap and table.concat({ wrap[1], table.concat(lines, "\n"), wrap[2] }, "\n") or table.concat(lines, "\n")
-  local off = wrap and 1 or 0
-  local hl = {}
-  for i = 1, #lines do
-    hl[i] = {}
-  end
-  local query = vim.treesitter.query.get(lang, "highlights")
-  if query then
-    local tree = vim.treesitter.get_string_parser(src, lang):parse()[1]
-    for id, node in query:iter_captures(tree:root(), src) do
-      local name = query.captures[id]
-      if not name:match("^_") and not hl_skip[name] then
-        local sr, sc, er, ec = node:range()
-        sr, er = sr - off, er - off
-        for r = math.max(sr, 0), math.min(er, #lines - 1) do
-          for c = (r == sr and sc or 0), (r == er and ec or #lines[r + 1]) - 1 do
-            hl[r + 1][c] = "@" .. name .. "." .. lang
-          end
-        end
-      end
-    end
-  end
-  local out = {}
-  for i, line in ipairs(lines) do
-    local chunks, cur, start = {}, nil, 0
-    for c = 0, #line do
-      local g = c < #line and hl[i][c] or false
-      if c == #line or g ~= cur then
-        if c > start then
-          chunks[#chunks + 1] = { line:sub(start + 1, c), { cur or "Normal", "StructPasteAdd" } }
-        end
-        cur, start = g, c
-      end
-    end
-    out[i] = chunks
-  end
-  return out
-end
-
--- `key` (p/P) confirms; `f` is only listed when there's more than one variant.
-local function title_bar(t, idx, n, variant, can_format, key, width)
-  local bar = {
-    { " 󰆒 ", "StructPasteBar" },
-    { t.pos .. " ", "StructPasteBar" },
-    { " " .. t.name .. " ", "StructPasteTargetTitle" },
-    { ("  %d/%d · %s   "):format(idx, n, variant), "StructPasteBar" },
-  }
-  for _, k in ipairs({ { key, "paste" }, { "<Tab>", "move" }, { "f", "format" }, { "<Esc>", "cancel" } }) do
-    if k[1] ~= "f" or can_format then
-      vim.list_extend(bar, { { " " .. k[1] .. " ", "StructPasteBarKey" }, { " " .. k[2] .. "  ", "StructPasteBar" } })
-    end
-  end
-  return pad(bar, width, "StructPasteBar")
-end
-
--- Park the (hidden) cursor where the virt lines hang (below row-1, or above row 0), then scroll
--- down until that row plus its `n` virtual lines fit in the window.
-local function scroll_into_view(win, row, n)
-  local attach = math.max(row - 1, 0)
-  vim.api.nvim_win_set_cursor(win, { attach + 1, 0 })
-  if row == 0 then
-    return vim.fn.winrestview({ topline = 1, topfill = n })
-  end
-  local h = vim.api.nvim_win_get_height(win)
-  local top = math.min(vim.fn.line("w0", win), attach + 1)
-  -- text_height counts virt lines as filler of the *next* row, so add them explicitly.
-  while top < attach + 1 and vim.api.nvim_win_text_height(win, { start_row = top - 1, end_row = attach }).all + n > h do
-    top = top + 1
-  end
-  vim.fn.winrestview({ topline = top })
-end
-
--- Hide cursor, cursorline, window matches (e.g. cursorword) and treesitter-context's sticky header
--- (it doesn't update during the getcharstr loop). Returns a function restoring all of it plus the view.
-local function suspend_ui()
-  local guicursor, matches, cursorline, view =
-    vim.o.guicursor, vim.fn.getmatches(), vim.wo.cursorline, vim.fn.winsaveview()
-  local tsc = package.loaded["treesitter-context"]
-  local tsc_on = tsc and tsc.enabled()
-  vim.o.guicursor = "a:StructPasteCursor"
-  vim.fn.clearmatches()
-  vim.wo.cursorline = false
-  if tsc_on then
-    tsc.disable()
-  end
-  return function()
-    vim.o.guicursor = guicursor
-    vim.fn.setmatches(matches)
-    vim.wo.cursorline = cursorline
-    vim.fn.winrestview(view)
-    if tsc_on then
-      tsc.enable()
-    end
-  end
-end
-
--- Paste flow ------------------------------------------------------------------
 
 local function fallback(reg, key)
   vim.cmd(('normal! "%s%d%s'):format(reg, vim.v.count1, key))
 end
 
-function M.paste(reg, up)
+-- `want`: variant label to use (e.g. "literal"); default is the first (converted if foreign).
+function M.paste(reg, up, want)
   local key = up and "P" or "p"
   local buf, win = vim.api.nvim_get_current_buf(), vim.api.nvim_get_current_win()
   local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
   local raw_lines, linewise = vim.fn.getreg(reg, 1, true), vim.fn.getregtype(reg) == "V"
-  if not specs[lang] or #raw_lines == 0 then
+  -- A single-line charwise yank is an inline edit: plain p/P.
+  if not specs[lang] or #raw_lines == 0 or (not linewise and #raw_lines == 1 and not want) then
     return fallback(reg, key)
   end
   lang = lang == "yaml" and "yaml" or "json"
-  local lines = normalize(raw_lines)
 
   local cur = vim.api.nvim_win_get_cursor(win)
   local line = vim.api.nvim_get_current_line()
   local col = line:sub(cur[2] + 1, cur[2] + 1):match("%S") and cur[2] or #(line:match("^%s*"))
-  local all, default = M.targets(buf, cur[1] - 1, col, up)
+  local targets, default = M.targets(buf, cur[1] - 1, col, up)
 
-  -- Each variant gets its own compatible targets (copies with `body` and original index `i`);
-  -- variants without any are dropped.
-  local variants = {}
-  for _, v in ipairs(M.variants(lines, lang)) do
-    v.targets = {}
-    for i, t in ipairs(all) do
-      local body = shape_body(v.lines, v.shape, t.kind, lang)
-      if body then
-        v.targets[#v.targets + 1] = vim.tbl_extend("force", t, { body = body, i = i })
+  -- First wanted variant with a compatible target: default (sibling), then ancestors' siblings, then child.
+  local order = {}
+  for i = default, #targets do
+    order[#order + 1] = targets[i]
+  end
+  for i = 1, default - 1 do
+    order[#order + 1] = targets[i]
+  end
+  local src = raw_lines
+  if not linewise and last_yank and vim.deep_equal(raw_lines, last_yank.lines) then
+    src = vim.list_extend({ last_yank.indent .. raw_lines[1] }, raw_lines, 2)
+  end
+  for _, v in ipairs(M.variants(normalize(src), lang)) do
+    if not want or v.label == want then
+      for _, t in ipairs(order) do
+        local body = shape_body(v.lines, v.shape, t.kind, lang)
+        if body then
+          -- No-op change on the cursor line first: undo returns the cursor to where it started (as with
+          -- p/P) instead of to the first changed line.
+          vim.api.nvim_buf_set_text(buf, cur[1] - 1, 0, cur[1] - 1, 0, { "" })
+          if t.comma_at then
+            vim.api.nvim_buf_set_text(buf, t.comma_at[1], t.comma_at[2], t.comma_at[1], t.comma_at[2], { "," })
+          end
+          local lines, replace = render(body, t), 0
+          if t.split then
+            local l = getline(buf, t.row)
+            lines[1] = l:sub(1, t.split) .. lines[1]:sub(#t.indent + 1)
+            lines[#lines + 1] = t.indent .. l:sub(t.split + 1)
+            replace = 1
+          end
+          vim.api.nvim_buf_set_lines(buf, t.row, t.row + replace, false, lines)
+          vim.api.nvim_win_set_cursor(win, { t.row + 1, #t.indent })
+          return
+        end
       end
     end
-    if #v.targets > 0 then
-      variants[#variants + 1] = v
-    end
   end
-  -- Raw = plain p/P, always last. Linewise: lines below/above the cursor line as-is.
-  -- shortcut: charwise preview = first line inline at the cursor, the rest as lines below; blockwise
-  -- registers are previewed the same way (commit is always the real p/P, so only the preview is approximate).
-  local char = vim.fn.strcharpart(line:sub(cur[2] + 1), 0, 1)
-  variants[#variants + 1] = {
-    label = "raw",
-    targets = {
-      {
-        raw = true,
-        pos = up and "before" or "after",
-        name = "cursor",
-        i = 0,
-        indent = "",
-        body = linewise and raw_lines or vim.list_slice(raw_lines, 2),
-        row = (linewise and up) and cur[1] - 1 or cur[1],
-        inline = not linewise and { cur[1] - 1, up and cur[2] or cur[2] + #char, raw_lines[1] } or nil,
-      },
-    },
-  }
-
-  -- Default variant: raw for a single-line charwise yank (inline edit), else the first one.
-  local vi = (not linewise and #raw_lines == 1) and #variants or 1
-  -- Target index in the current variant: same original target as `prev` if it fits, else the
-  -- default (first compatible at or after the wanted one).
-  local function pick(prev)
-    local ts = variants[vi].targets
-    for k, t in ipairs(ts) do
-      if t.i == prev then
-        return k
-      end
-    end
-    for k, t in ipairs(ts) do
-      if t.i >= default then
-        return k
-      end
-    end
-    return #ts
-  end
-  local idx = pick(nil)
-
-  local function show()
-    vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-    local v = variants[vi]
-    local targets, t = v.targets, v.targets[idx]
-    if t.comma_at then
-      -- JSON comma on an existing line: inline "," + ghost note at EOL, both on the anchor background.
-      vim.api.nvim_buf_set_extmark(buf, ns, t.comma_at[1], t.comma_at[2], {
-        virt_text = { { ",", { "@punctuation.delimiter.json", "StructPasteAnchor" } } },
-        virt_text_pos = "inline",
-      })
-      vim.api.nvim_buf_set_extmark(buf, ns, t.comma_at[1], 0, {
-        virt_text = { { "  ← comma added ", "StructPasteAnchorNote" } },
-        virt_text_pos = "eol",
-      })
-    end
-
-    if t.inline then
-      local irow, icol, itext = unpack(t.inline)
-      vim.api.nvim_buf_set_extmark(
-        buf,
-        ns,
-        irow,
-        icol,
-        { virt_text = highlight({ itext }, lang)[1], virt_text_pos = "inline" }
-      )
-    end
-
-    local width = vim.api.nvim_win_get_width(win) - vim.fn.getwininfo(win)[1].textoff
-    local virt = highlight(render(t.body, t), lang, v.shape)
-    for _, chunks in ipairs(virt) do
-      pad(chunks, width, "StructPasteAdd")
-    end
-    -- Title bar on the side away from the anchor: top for P (before), bottom for p (after) and inline.
-    local bar = title_bar(t, idx, #targets, v.label, #variants > 1, key, width)
-    table.insert(virt, (up and not t.inline) and 1 or #virt + 1, bar)
-    vim.api.nvim_buf_set_extmark(
-      buf,
-      ns,
-      math.max(t.row - 1, 0),
-      0,
-      { virt_lines = virt, virt_lines_above = t.row == 0 }
-    )
-    scroll_into_view(win, t.row, #virt)
-
-    if t.anchor then
-      vim.api.nvim_buf_set_extmark(
-        buf,
-        ns,
-        t.anchor[1],
-        0,
-        { end_row = t.anchor[2] + 1, hl_group = "StructPasteAnchor", hl_eol = true, priority = 210 }
-      )
-    end
-    vim.cmd.redraw()
-  end
-
-  local tab, stab = vim.keycode("<Tab>"), vim.keycode("<S-Tab>")
-  local restore = suspend_ui()
-  local ok, ch = pcall(function()
-    while true do
-      show()
-      local c = vim.fn.getcharstr()
-      local n = #variants[vi].targets
-      if c == tab then
-        idx = idx % n + 1
-      elseif c == stab then
-        idx = (idx - 2) % n + 1
-      elseif c == "f" then
-        local prev = variants[vi].targets[idx].i
-        vi = vi % #variants + 1 -- no-op with a single variant
-        idx = pick(prev)
-      else
-        return c
-      end
-    end
-  end)
-  vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-  restore()
-  if not ok or ch ~= key then
-    return
-  end
-
-  local t = variants[vi].targets[idx]
-  if t.raw then
-    return fallback(reg, key)
-  end
-  if t.comma_at then
-    vim.api.nvim_buf_set_text(buf, t.comma_at[1], t.comma_at[2], t.comma_at[1], t.comma_at[2], { "," })
-  end
-  vim.api.nvim_buf_set_lines(buf, t.row, t.row, false, render(t.body, t))
-  vim.api.nvim_win_set_cursor(win, { t.row + 1, #t.indent })
+  fallback(reg, key)
 end
 
 return M
