@@ -176,7 +176,7 @@
       "version": "'v1.5.0'"
     },
     "treewalker.nvim": {
-      "rev": "ed8c5ec9a8bb04f761b41cf4a88ac6606d5153cc",
+      "rev": "627bbb3d6720ee18b7c9f2211a78a6963e5cdaf5",
       "src": "https://github.com/aaronik/treewalker.nvim",
       "version": "'main'"
     },
