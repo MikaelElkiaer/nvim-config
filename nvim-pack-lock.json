@@ -36,7 +36,7 @@
       "version": "'main'"
     },
     "fzf-lua": {
-      "rev": "41227d14a242d433002bdbbf67b50d6d6a538de8",
+      "rev": "95fc5ce26f6be47d54817574589f91c3306dbbe2",
       "src": "https://github.com/ibhagwan/fzf-lua",
       "version": "'main'"
     },
