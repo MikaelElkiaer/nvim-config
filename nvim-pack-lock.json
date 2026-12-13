@@ -136,7 +136,7 @@
       "version": "'master'"
     },
     "oil.nvim": {
-      "rev": "a4f13bead0adbae0744ed8b9920144c9852e8a0f",
+      "rev": "4111fbea7a68b1f64527f3e531f78be895b286ee",
       "src": "https://github.com/stevearc/oil.nvim",
       "version": "'master'"
     },
