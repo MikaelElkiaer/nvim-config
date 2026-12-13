@@ -5,7 +5,7 @@ vim.pack.add({
   },
   {
     src = "https://www.github.com/olimorris/codecompanion.nvim",
-    version = "v20.5.0",
+    version = "v20.6.0",
   },
 })
 
