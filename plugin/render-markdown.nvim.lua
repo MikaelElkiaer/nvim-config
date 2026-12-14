@@ -27,6 +27,9 @@ require("render-markdown").setup({
   sign = {
     enabled = false,
   },
+  pipe_table = {
+    grid = true,
+  },
 })
 
 vim.keymap.set("n", "<leader>um", "<cmd>RenderMarkdown toggle<cr>", { desc = "Toggle Render Markdown" })
