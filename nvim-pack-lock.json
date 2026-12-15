@@ -41,7 +41,7 @@
       "version": "'main'"
     },
     "git-link.nvim": {
-      "rev": "8f8cc20edd353f51dd049ac3cf2c6ddcce1f1c53",
+      "rev": "b0fd46161e65a8d2f831a0663a4f6e531a7907e0",
       "src": "https://github.com/juacker/git-link.nvim",
       "version": "'main'"
     },
