@@ -126,7 +126,7 @@
       "version": "'main'"
     },
     "nvim-treesitter-context": {
-      "rev": "67f432e59ebddc2a65535b81750cb68e73d11e01",
+      "rev": "020b45f4e7ae427bbd1f2379079c13b34319fd3b",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-context",
       "version": "'master'"
     },
