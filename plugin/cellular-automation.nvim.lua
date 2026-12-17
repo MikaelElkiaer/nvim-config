@@ -5,4 +5,4 @@ vim.pack.add({
   },
 })
 
-vim.keymap.set("n", "<leader>F", "<cmd>CellularAutomaton make_it_rain<CR>", { desc = "FML" })
+vim.api.nvim_create_user_command("FML", "CellularAutomaton make_it_rain", { desc = "Make it rain" })

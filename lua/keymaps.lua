@@ -29,6 +29,22 @@ vim.keymap.set({ "n", "x" }, "<leader>Y", '"+Y', { desc = "Yank - clipboard" })
 vim.keymap.set("n", "<leader>p", '"+p', { desc = "Paste - clipboard" })
 vim.keymap.set("n", "<leader>P", '"+P', { desc = "Paste - clipboard" })
 
+vim.keymap.set("n", "<leader>Fy", function()
+  vim.fn.setreg("+", vim.fn.expand("%:p:~") .. ":" .. vim.fn.line("."))
+end, { desc = "Yank file path:line - clipboard" })
+vim.keymap.set("x", "<leader>Fy", function()
+  local first, last = vim.fn.line("v"), vim.fn.line(".")
+  if first > last then
+    first, last = last, first
+  end
+  local lines = first == last and first or first .. "-" .. last
+  vim.fn.setreg("+", vim.fn.expand("%:p:~") .. ":" .. lines)
+  vim.cmd("normal! \27") -- leave visual mode, like a regular yank
+end, { desc = "Yank file path:lines - clipboard" })
+vim.keymap.set("n", "<leader>FY", function()
+  vim.fn.setreg("+", vim.fn.expand("%:p:~"))
+end, { desc = "Yank file path - clipboard" })
+
 vim.keymap.set("n", "]<tab>", "<cmd>tabnext<cr>", { desc = "Next tab" })
 vim.keymap.set("n", "[<tab>", "<cmd>tabprevious<cr>", { desc = "Previous tab" })
 
