@@ -16,11 +16,11 @@ init:
 
 # List packages that have been updated but not yet applied
 list-outdated:
-    @{ echo 'return '; NVIM= nvim --headless "+lua=vim.pack.get()" +qa 2>&1;} | yq -p lua 'map(select(.active) | "\(.spec.name)\t\(.path)\t\(.rev)")[]' | while read -r n p r; do or=$(git -C "$p" rev-parse HEAD); [ $r = $or ] || echo $n; done
+    @{ echo 'return '; NVIM= nvim --headless "+lua=vim.pack.get(nil,{offline=false})" +qa 2>&1;} | yq -p lua 'map(select(.active) | "\(.spec.name)\t\(.rev)\t\(.rev_to)")[]' | while read -r n r rt; do [ $r = $rt ] || echo $n; done
 
 # List packages that are no longer active and should be deleted
 list-deleted:
-    @{ echo 'return '; NVIM= nvim --headless "+lua=vim.pack.get()" +qa 2>&1;} | yq -p lua 'map(select(.active != true) | .spec.name)[]'
+    @{ echo 'return '; NVIM= nvim --headless "+lua=vim.pack.get(nil,{offline=false})" +qa 2>&1;} | yq -p lua 'map(select(.active != true) | .spec.name)[]'
 
 # Test renovate
 test-renovate:
