@@ -121,7 +121,7 @@
       "version": "'v2.14.0'"
     },
     "nvim-treesitter": {
-      "rev": "dcd974bfc868509cefdee8260fb2b53f3bbed9ab",
+      "rev": "ac130d8d0b6bbcd7e1bb77c350790739557b224b",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
