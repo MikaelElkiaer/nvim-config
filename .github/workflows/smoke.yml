@@ -1,0 +1,24 @@
+name: Smoke Test
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+      - name: Link config
+        # site must exist at startup to be on runtimepath (nvim-treesitter health)
+        run: |
+          mkdir -p "$HOME/.config" "$HOME/.local/share/nvim/site"
+          ln -sfn "$PWD" "$HOME/.config/nvim"
+      - name: Load config, check for errors, deprecations and :checkhealth
+        run: nvim --headless --cmd "luafile .github/scripts/smoke.lua"
