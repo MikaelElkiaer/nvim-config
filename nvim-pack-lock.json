@@ -66,7 +66,7 @@
       "version": "'main'"
     },
     "hlchunk.nvim": {
-      "rev": "4ddc056e4ca45f1c7dc6aa21935df710b263b1aa",
+      "rev": "dbbe323d285e9247655e69eee9b98d6bec0f635c",
       "src": "https://github.com/shellRaining/hlchunk.nvim",
       "version": "'main'"
     },
