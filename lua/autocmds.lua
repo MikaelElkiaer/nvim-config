@@ -2,7 +2,7 @@
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = vim.api.nvim_create_augroup("highlight_yank", { clear = true }),
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
@@ -29,7 +29,8 @@ vim.api.nvim_create_autocmd("FileType", {
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "yaml",
   callback = function()
-    vim.opt_local.indentkeys:remove({ "0#", "<:>" })
+    vim.opt_local.indentkeys:remove("0#")
+    vim.opt_local.indentkeys:remove("<:>")
   end,
 })
 
