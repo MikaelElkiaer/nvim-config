@@ -1,3 +1,21 @@
+-- rebuild parsers to the revisions the updated plugin pins (its queries expect them)
+-- must be defined before vim.pack.add
+vim.api.nvim_create_autocmd("PackChanged", {
+  callback = function(ev)
+    local data = ev.data
+    if data.spec.name == "nvim-treesitter" and data.kind == "update" then
+      if not data.active then
+        vim.cmd.packadd("nvim-treesitter")
+      end
+      local task = require("nvim-treesitter").update(nil, { summary = true })
+      -- async: headless runs (`just apply`) would quit and kill it mid-download, so block there
+      if #vim.api.nvim_list_uis() == 0 then
+        task:wait(300000)
+      end
+    end
+  end,
+})
+
 vim.pack.add({
   {
     src = "https://github.com/nvim-treesitter/nvim-treesitter",
