@@ -7,11 +7,9 @@ vim.pack.add({
 
 require("hlchunk").setup({
   chunk = {
-    chars = {
-      right_arrow = "─", -- U+2500 (box drawing, not dash)
-    },
     duration = 0,
     enable = true,
+    straight = true,
     style = {
       { link = "@comment" },
       { link = "@exception" },
@@ -19,8 +17,5 @@ require("hlchunk").setup({
   },
   indent = {
     enable = true,
-    style = {
-      { link = "EndOfBuffer" },
-    },
   },
 })
