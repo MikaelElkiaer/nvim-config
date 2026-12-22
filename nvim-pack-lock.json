@@ -26,7 +26,7 @@
       "version": "'master'"
     },
     "diffview-plus.nvim": {
-      "rev": "68ff94da86645756feea54aa1ae6dba930d1f381",
+      "rev": "2744746b017a2c0e2e8a29323d616ed551997f54",
       "src": "https://github.com/dlyongemallo/diffview-plus.nvim",
       "version": "'main'"
     },
