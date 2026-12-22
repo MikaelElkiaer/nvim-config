@@ -41,6 +41,13 @@ vim.api.nvim_create_autocmd("FileType", {
     -- replicate `fold = { enable = true }`
     vim.wo.foldmethod = "expr"
     vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+    if filetype == "checkhealth" then
+      -- vimdoc has no folds query; fold each section (header line after "=====") and start collapsed
+      vim.wo.foldexpr = [[getline(v:lnum) =~# '^=\{10,}$' ? '0' : getline(v:lnum - 1) =~# '^=\{10,}$' ? '>1' : '=']]
+      vim.wo.foldtext = ""
+      vim.wo.foldlevel = 0
+      vim.wo.foldenable = true -- off globally in options.lua
+    end
 
     -- replicate `highlight = { enable = true }`
     vim.treesitter.start(buf, language)
