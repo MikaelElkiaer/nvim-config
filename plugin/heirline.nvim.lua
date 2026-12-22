@@ -312,7 +312,8 @@ local function get_opts()
 
   local progress = {
     provider = function()
-      return vim.ui.progress_status()
+      -- returns raw text like "11%(1)"; escape `%` so it isn't parsed as a statusline item
+      return (vim.ui.progress_status():gsub("%%", "%%%%"))
     end,
     hl = { fg = "gray" },
     update = {
@@ -427,7 +428,7 @@ local function get_opts()
       return has_wiremux
     end,
     provider = function()
-      local info = require("wiremux").statusline.get_info()
+      local info = require("wiremux.statusline").get_info()
       if info.count == 0 then
         return ""
       end
@@ -515,3 +516,11 @@ local function get_opts()
 end
 
 require("heirline").setup(get_opts())
+
+-- deleting another buffer triggers no statusline redraw, leaving it in the buffer list until the cursor moves
+-- scheduled: the buffer is still listed while BufDelete runs
+vim.api.nvim_create_autocmd({ "BufDelete", "BufWipeout" }, {
+  callback = vim.schedule_wrap(function()
+    vim.cmd.redrawstatus({ bang = true })
+  end),
+})
