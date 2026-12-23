@@ -46,7 +46,7 @@
       "version": "'main'"
     },
     "grug-far.nvim": {
-      "rev": "91b7e58b6ffc6ddad5acb7a7c1df21257724449e",
+      "rev": "a3491e3ddae72013a10dd8bd6bdc8c026222da41",
       "src": "https://github.com/MagicDuck/grug-far.nvim",
       "version": "'main'"
     },
