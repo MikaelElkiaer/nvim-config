@@ -66,9 +66,9 @@
       "version": "'main'"
     },
     "hlchunk.nvim": {
-      "rev": "7ed70ad9e0e46fb33fda1e483ec28d8de380d5e8",
-      "src": "https://github.com/shellRaining/hlchunk.nvim",
-      "version": "'main'"
+      "rev": "50149ce6036286d0d3fb945ad6c6635c47dc0cc1",
+      "src": "https://github.com/MikaelElkiaer/hlchunk.nvim",
+      "version": "'fix/chunk-unclosed-blocks'"
     },
     "lazydev.nvim": {
       "rev": "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d",
