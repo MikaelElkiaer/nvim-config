@@ -1,9 +1,11 @@
 {
   "mcpServers": {
     "code-review-graph": {
-      "command": "uvx",
+      "command": "python3.14",
       "args": [
-        "code-review-graph",
+        "-P",
+        "-m",
+        "code_review_graph",
         "serve"
       ],
       "type": "stdio"

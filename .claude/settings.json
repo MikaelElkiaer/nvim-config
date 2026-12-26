@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v code-review-graph >/dev/null 2>&1 && code-review-graph hook-update; cat >/dev/null || true",
+            "command": "if [ -x 'python3.14' ]; then 'python3.14' -P -m code_review_graph hook-update; elif command -v code-review-graph >/dev/null 2>&1; then code-review-graph hook-update; fi; cat >/dev/null || true",
             "timeout": 30
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat >/dev/null || true; command -v code-review-graph >/dev/null 2>&1 || exit 0; git rev-parse --git-dir >/dev/null 2>&1 && code-review-graph status --repo \"$(git rev-parse --show-toplevel 2>/dev/null)\" || echo 'Not a git repo, skipping'",
+            "command": "cat >/dev/null || true; if [ -x 'python3.14' ]; then if git rev-parse --git-dir >/dev/null 2>&1; then 'python3.14' -P -m code_review_graph status --repo \"$(git rev-parse --show-toplevel 2>/dev/null)\" || true; else echo 'Not a git repo, skipping'; fi; elif command -v code-review-graph >/dev/null 2>&1; then if git rev-parse --git-dir >/dev/null 2>&1; then code-review-graph status --repo \"$(git rev-parse --show-toplevel 2>/dev/null)\" || true; else echo 'Not a git repo, skipping'; fi; fi",
             "timeout": 10
           }
         ]
