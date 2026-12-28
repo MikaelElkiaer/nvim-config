@@ -131,7 +131,7 @@
       "version": "'master'"
     },
     "nvim-web-devicons": {
-      "rev": "e1ffd3e7d549496902ee531fe3bf4da4b1d87f08",
+      "rev": "567ab1b3bf6c4ee39ed80e3ef0bf2514df0923f3",
       "src": "https://github.com/nvim-tree/nvim-web-devicons",
       "version": "'master'"
     },
