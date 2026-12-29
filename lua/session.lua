@@ -23,9 +23,25 @@ function M.load()
   vim.cmd("silent! source " .. vim.fn.fnameescape(f))
 end
 
+local discard = false
+
+-- Delete the session on the way out, so an aborted restart (unsaved changes) keeps it
+function M.clear_and_restart()
+  discard = true
+  local ok, err = pcall(vim.api.nvim_command, "restart!")
+  discard = false
+  if not ok then
+    vim.notify(tostring(err), vim.log.levels.ERROR)
+  end
+end
+
 vim.api.nvim_create_autocmd("VimLeavePre", {
   group = vim.api.nvim_create_augroup("session", { clear = true }),
   callback = function()
+    if discard then
+      vim.fn.delete(file())
+      return
+    end
     local named = vim.tbl_filter(function(b)
       return vim.bo[b].buflisted and vim.api.nvim_buf_get_name(b) ~= ""
     end, vim.api.nvim_list_bufs())
