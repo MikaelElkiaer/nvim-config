@@ -17,10 +17,17 @@ miniclue.setup({
     miniclue.gen_clues.registers(),
     miniclue.gen_clues.windows(),
     miniclue.gen_clues.z(),
+    -- Z
+    {
+      { mode = { "n" }, keys = "ZR", desc = "Restart" },
+      { mode = { "n" }, keys = "ZQ", desc = "Close without writing" },
+      { mode = { "n" }, keys = "ZZ", desc = "Write and close" },
+    },
   },
   triggers = {
     -- Leader triggers
     { mode = { "n", "x" }, keys = "<Leader>" },
+    { mode = { "n", "x" }, keys = "<Localleader>" },
 
     -- `[` and `]` keys
     { mode = "n", keys = "[" },
@@ -45,6 +52,9 @@ miniclue.setup({
 
     -- `z` key
     { mode = { "n", "x" }, keys = "z" },
+
+    -- `Z` key
+    { mode = { "n", "x" }, keys = "Z" },
   },
   window = {
     config = {
