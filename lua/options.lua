@@ -36,7 +36,7 @@ vim.filetype.add({
   },
 })
 vim.g.mapleader = " "
-vim.g.maplocalleader = ","
+vim.g.maplocalleader = "<BS>"
 vim.opt.cmdheight = 0
 vim.opt.complete = ".,w,b,o"
 vim.opt.completeopt = { "menuone", "noselect", "popup", "fuzzy" }
