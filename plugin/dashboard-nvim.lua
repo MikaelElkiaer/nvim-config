@@ -9,6 +9,10 @@ vim.pack.add({
   },
 })
 
+-- init
+-- NOTE: Mitigate welcome screen flashing
+vim.opt.shortmess:append('I')
+
 local logo = [[
   ███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗
   ████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║
