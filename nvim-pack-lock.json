@@ -21,7 +21,7 @@
       "version": "'master'"
     },
     "dashboard-nvim": {
-      "rev": "9b6e32a578028f2fea1b9e0f71d72cf1e1c77565",
+      "rev": "e12bf66a9aa287c1cbaf249ec8a91d865e4d3368",
       "src": "https://github.com/nvimdev/dashboard-nvim",
       "version": "'master'"
     },
