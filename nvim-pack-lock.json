@@ -11,9 +11,9 @@
       "version": "'main'"
     },
     "codecompanion.nvim": {
-      "rev": "c3b0ce282c6610a496fd726b3315cdbef1d50287",
+      "rev": "e68a7f48bb717764ef20994f6baf3fb9b3133eab",
       "src": "https://www.github.com/olimorris/codecompanion.nvim",
-      "version": "'v20.7.0'"
+      "version": "'v20.7.1'"
     },
     "conform.nvim": {
       "rev": "d016443b1275c990cb7b278777e1129ee403191f",
