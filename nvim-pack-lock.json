@@ -156,7 +156,7 @@
       "version": "'master'"
     },
     "render-markdown.nvim": {
-      "rev": "980585a14875971b375d7736e1ac35152834fce0",
+      "rev": "b3c4a485d9f1be7e0f94fd18ef24be7316c2f3d6",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim",
       "version": "'main'"
     },
